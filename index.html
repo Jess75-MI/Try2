@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reservasi Dokter – Klinik Kesehatan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:  #0d5c3a;
+      --green-mid:   #1a7a50;
+      --green-light: #e8f5ee;
+      --green-accent:#2ea86b;
+      --white:       #ffffff;
+      --gray-50:     #f8faf9;
+      --gray-100:    #eef2f0;
+      --gray-300:    #c4cfc9;
+      --gray-500:    #6b7f75;
+      --gray-700:    #334039;
+      --red:         #d94040;
+      --shadow-sm:   0 1px 3px rgba(13,92,58,.08);
+      --shadow-md:   0 4px 16px rgba(13,92,58,.12);
+      --radius:      12px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      background: var(--green-dark);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .header-icon {
+      width: 44px; height: 44px;
+      background: var(--green-accent);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .header-icon svg { width: 24px; height: 24px; fill: #fff; }
+    header h1 {
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    header p {
+      color: rgba(255,255,255,.65);
+      font-size: .78rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* ── CARD ── */
+    main {
+      width: 100%;
+      max-width: 520px;
+      padding: 28px 16px 48px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 32px 28px;
+    }
+
+    .section-title {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--green-light);
+    }
+
+    /* ── FORM FIELDS ── */
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+    label span.req { color: var(--red); margin-left: 2px; }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .9rem;
+      color: var(--gray-700);
+      background: var(--white);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--green-accent);
+      box-shadow: 0 0 0 3px rgba(46,168,107,.15);
+    }
+    input[type="text"]::placeholder { color: var(--gray-300); }
+
+    .select-wrap {
+      position: relative;
+    }
+    .select-wrap::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--gray-500);
+      margin-top: 3px;
+    }
+    select:disabled {
+      background: var(--gray-100);
+      color: var(--gray-300);
+      cursor: not-allowed;
+    }
+
+    /* ── 2-col grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+    /* ── DIVIDER ── */
+    .divider { margin: 24px 0; border: none; border-top: 1.5px solid var(--gray-100); }
+
+    /* ── BUTTON ── */
+    .btn-simpan {
+      width: 100%;
+      padding: 13px;
+      background: var(--green-dark);
+      color: #fff;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      letter-spacing: .02em;
+    }
+    .btn-simpan:hover { background: var(--green-mid); }
+    .btn-simpan:active { transform: scale(.98); }
+
+    /* ── FOOTER NIM ── */
+    .footer-nim {
+      text-align: center;
+      margin-top: 20px;
+      font-size: .75rem;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(13,92,58,.35);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      animation: popIn .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes popIn {
+      from { transform: scale(.88); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .modal-header {
+      background: var(--green-dark);
+      padding: 20px 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .modal-header .icon-check {
+      width: 36px; height: 36px;
+      background: var(--green-accent);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-header .icon-check svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .modal-header h2 { color: #fff; font-size: 1rem; font-weight: 700; }
+    .modal-header p  { color: rgba(255,255,255,.65); font-size: .78rem; margin-top: 2px; }
+
+    .modal-body { padding: 20px 24px; }
+    .row-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 12px;
+    }
+    .row-info:last-child { border-bottom: none; }
+    .row-info .key {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      min-width: 110px;
+    }
+    .row-info .val {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      text-align: right;
+    }
+
+    .modal-footer { padding: 0 24px 20px; }
+    .btn-ok {
+      width: 100%;
+      padding: 11px;
+      background: var(--green-dark);
+      color: #fff;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-ok:hover { background: var(--green-mid); }
+
+    /* ── WARNING TOAST ── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: #fff3f3;
+      border: 1.5px solid #f5c2c2;
+      color: var(--red);
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: .85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      white-space: nowrap;
+      animation: slideUp .2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(16px); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0);    opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2C8.686 2 6 4.686 6 8c0 2.21.9 4.21 2.343 5.657L12 17.314l3.657-3.657A7.963 7.963 0 0 0 18 8c0-3.314-2.686-6-6-6zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 10c-3.5 0-6.5-1.5-8-4 .5-2.5 4-4 8-4s7.5 1.5 8 4c-1.5 2.5-4.5 4-8 4z"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Klinik Kesehatan</h1>
+    <p>Sistem Reservasi Dokter Online</p>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+
+    <p class="section-title">Data Pasien</p>
+
+    <div class="field">
+      <label for="rekamMedik">No. Rekam Medik <span class="req">*</span></label>
+      <input type="text" id="rekamMedik" placeholder="Contoh: RM-00123" />
+    </div>
+    <div class="field">
+      <label for="namaPasien">Nama Pasien <span class="req">*</span></label>
+      <input type="text" id="namaPasien" placeholder="Nama lengkap pasien" />
+    </div>
+
+    <hr class="divider"/>
+    <p class="section-title">Pilih Jadwal</p>
+
+    <div class="field">
+      <label for="poli">Poli <span class="req">*</span></label>
+      <div class="select-wrap">
+        <select id="poli">
+          <option value="">— Pilih Poli —</option>
+          <option value="Umum">Umum</option>
+          <option value="Obgyn">Obgyn</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dokter">Dokter <span class="req">*</span></label>
+      <div class="select-wrap">
+        <select id="dokter" disabled>
+          <option value="">— Pilih Poli dulu —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="hari">Hari <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="hari" disabled>
+            <option value="">— Pilih —</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="waktu">Waktu <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="waktu" disabled>
+            <option value="">— Pilih —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <button class="btn-simpan" onclick="simpan()">Simpan Reservasi</button>
+  </div>
+
+  <p class="footer-nim">Jubaidi &nbsp;·&nbsp; 09010282428022</p>
+</main>
+
+<!-- MODAL KONFIRMASI -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="icon-check">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div>
+        <h2>Reservasi Berhasil</h2>
+        <p>Detail jadwal kunjungan Anda</p>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-ok" onclick="tutupModal()">OK, Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST WARNING -->
+<div class="toast" id="toast">⚠ Harap lengkapi semua data terlebih dahulu!</div>
+
+<script>
+  const DOKTER_DATA = {
+    "Umum": [
+      { nama: "Dr Wafa",  hari: ["Senin","Selasa"],        waktu: ["08.00 - 10.00 WIB","10.00 - 12.00 WIB","13.00 - 15.00 WIB"] },
+      { nama: "Dr Jihan", hari: ["Rabu","Kamis"],           waktu: ["08.00 - 10.00 WIB","10.00 - 12.00 WIB","13.00 - 15.00 WIB"] },
+      { nama: "Dr Qodri", hari: ["Jumat","Sabtu"],          waktu: ["13.00 - 15.00 WIB"] },
+    ],
+    "Obgyn": [
+      { nama: "Dr Pebi, Sp.OG",  hari: ["Senin","Selasa","Rabu"], waktu: ["13.00 - 15.00 WIB"] },
+      { nama: "Dr Oriza, Sp.Og", hari: ["Kamis","Jumat","Sabtu"], waktu: ["13.00 - 15.00 WIB"] },
+    ]
+  };
+
+  const selPoli   = document.getElementById('poli');
+  const selDokter = document.getElementById('dokter');
+  const selHari   = document.getElementById('hari');
+  const selWaktu  = document.getElementById('waktu');
+
+  function setOptions(sel, items, placeholder) {
+    sel.innerHTML = `<option value="">${placeholder}</option>`;
+    items.forEach(v => {
+      const o = document.createElement('option');
+      o.value = o.textContent = v;
+      sel.appendChild(o);
+    });
+  }
+
+  selPoli.addEventListener('change', () => {
+    const poli = selPoli.value;
+    const dokterList = poli ? DOKTER_DATA[poli].map(d => d.nama) : [];
+
+    setOptions(selDokter, dokterList, poli ? '— Pilih Dokter —' : '— Pilih Poli dulu —');
+    selDokter.disabled = !poli;
+
+    setOptions(selHari,  [], '— Pilih —');
+    setOptions(selWaktu, [], '— Pilih —');
+    selHari.disabled  = true;
+    selWaktu.disabled = true;
+  });
+
+  selDokter.addEventListener('change', () => {
+    const poli   = selPoli.value;
+    const nama   = selDokter.value;
+    const entry  = (DOKTER_DATA[poli] || []).find(d => d.nama === nama);
+
+    if (entry) {
+      setOptions(selHari,  entry.hari,  '— Pilih Hari —');
+      setOptions(selWaktu, entry.waktu, '— Pilih Waktu —');
+      selHari.disabled  = false;
+      selWaktu.disabled = false;
+    } else {
+      setOptions(selHari,  [], '— Pilih —');
+      setOptions(selWaktu, [], '— Pilih —');
+      selHari.disabled  = true;
+      selWaktu.disabled = true;
+    }
+  });
+
+  function simpan() {
+    const rekam  = document.getElementById('rekamMedik').value.trim();
+    const nama   = document.getElementById('namaPasien').value.trim();
+    const poli   = selPoli.value;
+    const dokter = selDokter.value;
+    const hari   = selHari.value;
+    const waktu  = selWaktu.value;
+
+    if (!rekam || !nama || !poli || !dokter || !hari || !waktu) {
+      showToast(); return;
+    }
+
+    const rows = [
+      { key: 'No. Rekam Medik', val: rekam  },
+      { key: 'Nama Pasien',     val: nama   },
+      { key: 'Poli',            val: poli   },
+      { key: 'Dokter',          val: dokter },
+      { key: 'Hari',            val: hari   },
+      { key: 'Jam',             val: waktu  },
+    ];
+
+    document.getElementById('modalBody').innerHTML = rows
+      .map(r => `<div class="row-info"><span class="key">${r.key}</span><span class="val">${r.val}</span></div>`)
+      .join('');
+
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+
+  function tutupModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+
+  let toastTimer;
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  // Tutup modal klik luar
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) tutupModal();
+  });
+</script>
+</body>
+</html>
